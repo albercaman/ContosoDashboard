@@ -91,10 +91,28 @@ Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta vers
 
 - [2.7] Chat (GitHub Copilot): “Añadir archivos de GitHub Spec Kit al proyecto ContosoDashboard”. → Se añaden
 
-- [2.8] Sincronizar cambios en GitHub
-![Control de código fuente (GIT)](source-control.png)
-   + Confirmar los cambios. Hay que dar a + en cada archivo o a + en la sección "Changes" para que sean todos
-   + Seleccione Sincronizar cambios para enviar la confirmación a GitHub (y seleccione Aceptar si se le solicita).
+- [2.8] Sincronizar cambios en GitHub - Ctrl + Shift + G
+![Control de código fuente (GIT)](docs/assets/source-control.png)
+   + Confirmar los cambios:
+   [1] Hay que dar a + en cada archivo o a + en la sección "Changes" para que sean todos → Stage Changes
+   [2] Escribir un mensaje en Message o Ctrl+Enter 
+   [3] Si GIT no está configurado en VS Code
+   ```git
+   git config --global user.name "Manuel"
+   git config --global user.email ".es"
+
+   git config --local user.name "Manuel G."
+   git config --local user.email "76261555+albercaman@users.noreply.github.com"
+    ```
+   [3] Pulsar Commit
+   + Seleccione Sincronizar cambios para enviar la confirmación a GitHub. `Stage → Commit → Push → Pull Request (si procede)`
+
+   ![Sincronizar (GIT)](docs/assets/git-sincronizar.png)
+     - Sincronizar → Pull + Push
+     - Checkin → Commit + Push
+     - Actualizar espacio de trabajo → Pull
+     - Subir cambios al servidor → Push
+     - Sincronizar con el servidor → Sync Changes
 
 
 ## 3. Generar una constitución basada en los archivos del repositorio.
