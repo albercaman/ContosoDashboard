@@ -1,0 +1,112 @@
+# Práctica del curso 
+- Curso:
+> https://learn.microsoft.com/es-es/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/9-exercise-implement-product-feature-github-spec-kit
+
+- Práctica
+> https://microsoftlearning.github.io/mslearn-github-copilot-dev/Instructions/Labs/LAB_AK_14_implement-spec-driven-development.html
+
+Se añade `.git-hub/copilot-instruction.md` para que la IA sepa que este fichero `pasos.md` no es una guía, si no una bitacora y no hay que leerlo para seguir instrucciones, si no que es un fichero donde se incluyen las instrucciones a posteriori
+
+**PASOS:**
+
+1. Importa el repositorio ContosoDashboard e inicializa GitHub Spec Kit.
+2. Revise el proyecto ContosoDashboard y los archivos del kit de especificaciones de GitHub.
+3. Generar una constitución basada en los archivos del repositorio.
+4. Cree la especificación de características utilizando los req. de las partes interesadas y los estatutos.
+5. Actualizar las especificaciones con los requisitos aclarados.
+6. Generar el plan técnico utilizando las especificaciones y la constitución.
+7. Generar el archivo de tareas utilizando la especificación, el plan y la constitución.
+8. Implementa las tareas necesarias para una aplicación MVP (Producto Mínimo Viable).
+
+## 1. Importa el repositorio ContosoDashboard e inicializa GitHub Spec Kit
+
+1. Import repo
+
+> https://github.com/MicrosoftLearning/ContosoDashboard-SSD.git
+Propietario: yo. Público
+
+2. Puedes crear un clon local de tu repositorio ContosoDashboard 
+
+Crear directorio del proyecto (`C:\Desarrollo\Proyectos\Microsoft.Learn\ContosoDashboard`) 
+y descargar el contenido con
+git clone https://github.com/albercaman/ContosoDashboard.git
+
+3. Para inicializar GitHub Spec Kit dentro de su proyecto existente, ingrese el siguiente comando:
+
+ `specify init --here --integration copilot --script ps`
+
+El kit configura tu workspace para que reconozca los comandos “/speckit.*”.
+
+El comando utiliza los siguientes componentes:
++ --here- Inicializa GitHub Spec Kit en el directorio actual (tu proyecto ContosoDashboard existente).
++ --integration copilot- Configura el proyecto para GitHub Copilot.
++ --script ps- Utiliza scripts de PowerShell ( --script shpara bash/zsh en macOS/Linux).
+
+## 2. Revise el proyecto ContosoDashboard y los archivos del kit de especificaciones de GitHub
+
+- [2.1] Abrir el proyecto en VS Code con `code .`
+
+ CONTOSODASHBOARD (root)
+ ├── .github/
+ │   ├── agents/                 (GitHub Spec Kit executable workflows that can be triggered via commands)
+ │   └── prompts/                (GitHub Spec Kit prompt files that provide detailed instructions for each of the agent workflows)
+ ├── .specify/                   (GitHub Spec Kit configuration)
+ │   ├── extensions/             (GitHub Spec Kit stores installed extension packages and their resources - commands, templates, hooks, and config - that add optional capabilities beyond the core Specify workflow.)
+ │   ├── integrations/           (GitHub Spec Kit stores the project’s active AI-agent integration state and manifests so Specify can install, switch, upgrade, or uninstall agent-specific command wiring safely.)
+ │   ├── memory/                 (GitHub Spec Kit stores the project constitution defining core principles and governance rules that all features must follow)
+ │   ├── scripts/powershell/     (GitHub Spec Kit uses automation utilities (scripts) for creating features, setting up plans, and managing the specification workflow)
+ │   └── templates/              (GitHub Spec Kit provides standardized markdown formats for specs, plans, tasks, and checklists to ensure consistent documentation across all features)
+ ├── ContosoDashboard/           (Main application folder)
+ │   ├── Data/                   (ApplicationDbContext.cs)
+ │   ├── Models/                 (Announcement, Notification, Project, ProjectMember, TaskComment, TaskItem, User)
+ │   ├── Pages/                  (_Host, _Imports, Index, Login, Logout, Notifications, Profile, ProjectDetails, Projects, Tasks, Team)
+ │   ├── Properties/             (launchSettings.json)
+ │   ├── Services/               (CustomAuthenticationStateProvider, DashboardService, NotificationService, ProjectService, TaskService, UserService)
+ │   ├── Shared/                 (_Imports, MainLayout, NavMenu, RedirectToLogin)
+ │   ├── wwwroot/                (Static files, CSS)
+ │   └── Program.cs              (App configuration)
+ ├── StakeholderDocs/            (Business requirements)
+ └── README.md                   (Application documentation)
+
+- [2.2]	En la vista de chat, para verificar que los comandos de GitHub Spec Kit estén disponibles, escriba 
+`/speckit` y se muestran las opciones:
+
+![alt text](docs/assets/flujo-speckit.png)
+
+- [2.3] Preguntar a GHC por este flujo
+`Revisa este código base. Explica las features de la aplicación ContosoDashboard y el proposito de los ficheros de GitHub Spec Kit colocados en los directorios .github\ y .specify\ directories.`
+
+RESPUESTA: Ver `docs\Respuesta 2.3.docx`
+
+- [2.4] Adaptar a .NET 9
+Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta versión y asegurate que se construye (build) correctamente
+
+- [2.5] (en la ruta `\ContosoDashboard\ContosoDashboard`)
+  + `dotnet restore` → Restaura dependencias
+  + `dotnet build` → Compila y construye el proyecto
+  + `dotnet run`   → Ejecutar
+
+- [2.6] Ir a http://localhost:5000 (no funciona con https)
+![alt text](docs/assets/web-main.png)
+
+- [2.7] Chat (GitHub Copilot): “Añadir archivos de GitHub Spec Kit al proyecto ContosoDashboard”. → Se añaden
+
+- [2.8] Sincronizar cambios en GitHub
+![Control de código fuente (GIT)](source-control.png)
+   + Confirmar los cambios. Hay que dar a + en cada archivo o a + en la sección "Changes" para que sean todos
+   + Seleccione Sincronizar cambios para enviar la confirmación a GitHub (y seleccione Aceptar si se le solicita).
+
+
+## 3. Generar una constitución basada en los archivos del repositorio.
+
+## 4. Cree la especificación de características utilizando los req. de las partes interesadas y los estatutos.
+
+## 5. Actualizar las especificaciones con los requisitos aclarados.
+
+## 6. Generar el plan técnico utilizando las especificaciones y la constitución.
+
+## 7. Generar el archivo de tareas utilizando la especificación, el plan y la constitución.
+
+## 8. Implementa las tareas necesarias para una aplicación MVP (Producto Mínimo Viable).
+
+
