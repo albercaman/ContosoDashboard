@@ -118,12 +118,24 @@ Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta vers
 
 
 ## 3. Generar una constitución basada en los archivos del repositorio.
-Ejecutar
-/speckit.constitution
 
-## 4. Cree la especificación de características utilizando los req. de las partes interesadas y los estatutos.
+- Ejecutar (en chat): `/speckit.constitution`
+- Se genera `ContosoDashboard\.specify\memory\constitution.md`
 
-## 5. Actualizar las especificaciones con los requisitos aclarados.
+## 4. Cree la especificación de características utilizando los req. de las partes interesadas y los estatutos
+
+- Ejecutar (en chat): `/speckit.specify --file StakeholderDocs/document-upload-and-management-feature.md`
+> Basado en `.github\agents\speckit.specify.agent.md` y  `\StakeholderDocs\document-upload-and-management-feature.md`
+
+- Crea:
+   + **spec.md** (specs\001-document-upload-management\spec.md)
+   + **requirements.md** (specs\001-document-upload-management\checklists\requirements.md)
+   + También se actualizó .specify/feature.json para incluir esta feature.
+
+## 5. Actualizar las especificaciones con los requisitos aclarados
+
+- Ejecutar en chat `/speckit.clarify`
+> Copilot analiza spec.md y evalúa si es necesario formular preguntas aclaratorias
 
 ## 6. Generar el plan técnico utilizando las especificaciones y la constitución.
 
