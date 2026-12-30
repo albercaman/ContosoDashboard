@@ -31,8 +31,8 @@ if ($null -eq $templateContent) {
 if ($Json) {
     [PSCustomObject]@{
         TEMPLATE_NAME = $TemplateName
-        TEMPLATE_CONTENT = $templateContent
-    } | ConvertTo-AsciiJson
+        TEMPLATE_CONTENT = $templateContent.TrimEnd()
+    } | ConvertTo-Json -Compress -Depth 10
 } else {
     [Console]::Out.Write($templateContent)
 }

@@ -31,6 +31,8 @@ Crear directorio del proyecto (`C:\Desarrollo\Proyectos\Microsoft.Learn\ContosoD
 y descargar el contenido con
 git clone https://github.com/albercaman/ContosoDashboard.git
 
+  - Repositorio en GitHUb: `ContosoDashboard`
+
 3. Para inicializar GitHub Spec Kit dentro de su proyecto existente, ingrese el siguiente comando:
 
  `specify init --here --integration copilot --script ps`
@@ -116,6 +118,8 @@ Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta vers
 
 
 ## 3. Generar una constitución basada en los archivos del repositorio.
+Ejecutar
+/speckit.constitution
 
 ## 4. Cree la especificación de características utilizando los req. de las partes interesadas y los estatutos.
 

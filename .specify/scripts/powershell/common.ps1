@@ -135,3 +135,36 @@ function Test-DirHasFiles {
     }
 }
 
+function Resolve-TemplateContent {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TemplateName,
+        [Parameter(Mandatory = $true)]
+        [string]$RepoRoot
+    )
+
+    $normalizedName = $TemplateName
+    if ($normalizedName -notmatch '\.md$') {
+        $normalizedName = "$normalizedName.md"
+    }
+
+    $templatePath = Join-Path $RepoRoot ".specify/templates/$normalizedName"
+    if (Test-Path -Path $templatePath -PathType Leaf) {
+        return Get-Content -LiteralPath $templatePath -Raw
+    }
+
+    return $null
+}
+
+function ConvertTo-AsciiJson {
+    param(
+        [Parameter(Mandatory = $true, ValueFromPipeline = $true)]
+        [object]$InputObject
+    )
+
+    process {
+        $json = $InputObject | ConvertTo-Json -Compress -Depth 10
+        [Console]::Out.Write($json)
+    }
+}
+
