@@ -135,12 +135,20 @@ Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta vers
 ## 5. Actualizar las especificaciones con los requisitos aclarados
 
 - Ejecutar en chat `/speckit.clarify`
+
 > Copilot analiza spec.md y evalúa si es necesario formular preguntas aclaratorias
 
-## 6. Generar el plan técnico utilizando las especificaciones y la constitución.
+- No se encuentran ambigüedades
 
-## 7. Generar el archivo de tareas utilizando la especificación, el plan y la constitución.
+## 6. Generar el plan técnico utilizando las especificaciones y la constitución
 
-## 8. Implementa las tareas necesarias para una aplicación MVP (Producto Mínimo Viable).
+- Ejecutar en chat `/speckit.plan`
+- Se generan plan.md, research.md (investigación), quickstart.md (guía rápida), data-model.md (modelo de datos) y contracts\http-delivery-contract.md (entrega HTTP) → se exponen endpoints de document-ID autenticados en vez de URLs de ficheros estáticos.
+
+
+## 7. Generar el archivo de tareas utilizando la especificación, el plan y la constitución
+
+
+## 8. Implementa las tareas necesarias para una aplicación MVP (Producto Mínimo Viable)
 
 
