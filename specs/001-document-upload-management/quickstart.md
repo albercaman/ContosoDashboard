@@ -2,6 +2,7 @@
 
 ## Prerequisites
 
+- .NET 11 SDK.
 - Windows with SQL Server LocalDB available.
 - Repository dependencies restored.
 - The active application database created or updated.

@@ -1,11 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: template placeholders -> 1.0.0
-- Modified principles: none (initial project constitution)
-- Added sections: Core Principles, Training and Technology Constraints,
-  Development and Review Workflow, Governance
+- Version change: 1.0.0 -> 1.1.0
+- Modified sections: Training and Technology Constraints (ASP.NET Core 8.0
+  baseline updated to ASP.NET Core 11.0 to match the maintained application target)
+- Added sections: none
 - Removed sections: none
-- Follow-up TODOs: none
+- Follow-up: Validate the existing Entity Framework Core 8 packages against .NET 11
+  separately; this documentation amendment does not upgrade dependencies.
 -->
 # ContosoDashboard Constitution
 
@@ -63,7 +64,7 @@ behavior, and key rendering paths is required for changes affecting those areas.
 
 ## Training and Technology Constraints
 
-- The primary stack MUST remain ASP.NET Core 8.0, Blazor Server, Razor Pages,
+- The primary stack MUST remain ASP.NET Core 11.0, Blazor Server, Razor Pages,
   Bootstrap 5.3, Entity Framework Core, and SQL Server LocalDB.
 - Features MUST remain compatible with the repository's offline, local
   development workflow and seeded training users.
@@ -114,4 +115,4 @@ and review MUST verify compliance with the current Constitution, and
 non-trivial complexity or exceptions MUST be recorded in the relevant feature
 plan.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 1.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30

@@ -6,11 +6,11 @@
 - **Rationale:** The feature specification is for the existing ContosoDashboard and the constitution requires separation of concerns and offline local execution.
 - **Alternatives considered:** New standalone API or SPA; rejected because it would duplicate authentication and data access and add unneeded deployment complexity.
 
-## Decision: Framework target and repository drift
+## Decision: .NET 11 framework baseline
 
-- **Decision:** Plan the feature for the repository's currently configured framework and packages, and treat restoration of the constitution's stated ASP.NET Core 8.0 baseline as an explicit repository-level prerequisite rather than changing source or framework packages as part of this feature.
-- **Rationale:** The active project currently targets `net11.0`, while the constitution requires ASP.NET Core 8.0 and the repository README describes .NET 8.0. A feature plan should not silently rewrite the whole application.
-- **Alternatives considered:** Upgrade the constitution; rejected because the feature is not an amendment. Downgrade the project here; rejected because it is broader than document management and has migration risk.
+- **Decision:** Treat .NET 11 (`net11.0`) and ASP.NET Core 11 as the repository baseline, matching the user's decision to keep the existing project target and align the documentation. Retain the existing Entity Framework Core 8 package references for now; validate their compatibility with .NET 11 during implementation rather than upgrading dependencies as part of this feature.
+- **Rationale:** The application project already targets `net11.0` and references ASP.NET Core OpenID Connect 11.0.1. The constitution and README have been aligned with that target. Framework and package compatibility still requires build/test verification.
+- **Alternatives considered:** Downgrade the application to .NET 8; rejected because the user chose to continue with .NET 11. Upgrade Entity Framework Core as part of this documentation change; rejected because it would expand scope and needs a separate compatibility review.
 
 ## Decision: Team representation
 

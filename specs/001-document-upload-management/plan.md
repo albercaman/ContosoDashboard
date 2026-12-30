@@ -9,8 +9,8 @@ Add document upload, metadata management, controlled local file storage, search/
 
 ## Technical Context
 
-**Language/Version**: C#; repository currently targets .NET 11, with constitution/README requiring ASP.NET Core 8.0  
-**Primary Dependencies**: ASP.NET Core, Blazor Server, Razor Pages, Entity Framework Core 8, SQL Server LocalDB, Bootstrap 5.3  
+**Language/Version**: C#; .NET 11 (`net11.0`) and ASP.NET Core 11  
+**Primary Dependencies**: ASP.NET Core 11, Blazor Server, Razor Pages, Entity Framework Core 8, SQL Server LocalDB, Bootstrap 5.3  
 **Storage**: SQL Server LocalDB for document metadata/activity/shares; local filesystem for file bodies  
 **Testing**: No test project currently exists; add focused unit/integration tests for authorization and file operations  
 **Target Platform**: Windows local training environment with LocalDB and local filesystem  
@@ -30,7 +30,7 @@ Add document upload, metadata management, controlled local file storage, search/
 - **Separation of concerns:** PASS. Models, EF Core data access, document/storage/scanner abstractions, services, and Blazor/Razor UI remain separate.
 - **Testability/observability:** PASS with targeted authorization and file-operation tests plus structured failure logging.
 - **Training/safety boundaries:** PASS with explicit mock-security and scanner-availability limitations retained.
-- **Technology baseline:** CONDITIONAL repository drift. The constitution and README specify ASP.NET Core 8.0, but the active project file targets `net11.0`. The feature plan will not broaden scope into framework migration; maintainers must reconcile this drift before implementation.
+- **Technology baseline:** PASS. The project target and documentation use .NET 11 / ASP.NET Core 11. Existing Entity Framework Core 8 package references are retained and must be validated against the target during implementation; no dependency upgrade is included in this feature plan.
 
 No feature-specific unresolved clarification remains. Named-team sharing requires minimal `Team` and `TeamMember` entities because the current codebase has no team aggregate.
 
@@ -79,9 +79,10 @@ ContosoDashboard/
 
 ## Complexity Tracking
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|---|---|---|
-| Existing project targets .NET 11 while constitution requires ASP.NET Core 8.0 | Repository is already configured this way; this feature does not justify a framework-wide migration | Silently rewriting framework/package targets would be a separate, high-impact change |
+No constitutional or architectural violations are identified. Existing Entity
+Framework Core 8 package references are retained; their compatibility with
+.NET 11 must be confirmed during implementation rather than upgraded as part of
+this documentation alignment.
 
 ## Post-design constitution re-check
 
@@ -90,4 +91,4 @@ ContosoDashboard/
 - **Separation of concerns:** PASS.
 - **Testable changes/observability:** PASS in design; add focused test project and structured diagnostics.
 - **Training/safety:** PASS.
-- **Technology baseline:** CONDITIONAL until maintainers reconcile the project target with the constitution. No feature implementation should add external cloud or identity dependencies.
+- **Technology baseline:** PASS. The project target and constitution now agree on .NET 11 / ASP.NET Core 11. Validate the existing Entity Framework Core 8 package references against the target before relying on them. No feature implementation should add external cloud or identity dependencies.
