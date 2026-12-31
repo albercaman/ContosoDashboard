@@ -1,81 +1,58 @@
-# Document Service Contract
+# Contrato del servicio de documentos
 
-This contract defines internal service behavior for the Blazor Server feature. It is not an external REST API.
+Contrato interno de la aplicación Blazor Server; no añade una API pública independiente. El servicio obtiene la identidad autenticada del contexto de servidor y no acepta un propietario elegido por el cliente.
 
-## Document Upload
+## `UploadAsync`
 
-**Operation:** `UploadAsync`
+**Entrada**: un archivo, título, categoría y descripción opcional.
+**Resultado**: documento creado o error de validación/carga explicable.
 
-**Input:** current user ID, one or more file streams with original names and content types, title, category, optional description/project/task, and tags.
+**Reglas**:
 
-**Output:** one result per file with document ID or a rejection reason.
+- Requiere usuario autenticado.
+- Acepta exactamente un archivo de entre 1 y 26.214.400 bytes inclusive.
+- Requiere título no vacío y categoría válida; la descripción puede omitirse.
+- Comprueba la extensión y el formato real del contenido con la lista de [data-model.md](../data-model.md); rechaza discrepancias.
+- Deriva el propietario de la identidad autenticada; no admite `OwnerUserId` en la entrada.
+- Genera un nombre de almacenamiento interno y guarda fuera de `wwwroot`.
+- Ante un error, no deja metadatos disponibles ni un archivo presentado como carga correcta.
 
-**Rules:**
+## `GetMyDocumentsAsync`
 
-- Require authentication and an Employee-or-higher role.
-- Allow project association only when the current user is a project member or project manager, except administrators may use any project.
-- Validate size, extension, content type, title, category, task-project consistency, and local scan.
-- Create no available document metadata for a rejected file.
-- Use a GUID storage name and return per-file progress and success/failure state.
+**Entrada**: identidad autenticada y, opcionalmente, paginación sencilla si se requiere por la UI.
+**Resultado**: solo metadatos de documentos cuyo propietario sea el usuario autenticado.
 
-## Document Query
+**Reglas**:
 
-**Operations:** `GetMyDocumentsAsync`, `GetProjectDocumentsAsync`, `GetSharedDocumentsAsync`, `SearchAsync`
+- La condición de propiedad se aplica en la consulta de persistencia, no después de recuperar todos los documentos.
+- No admite búsqueda, filtros de proyecto/equipo ni acceso administrativo cruzado.
+- La lista puede mostrar título, descripción, categoría, fecha, tamaño y tipo; nunca la ruta local.
 
-**Rules:**
+## `DownloadAsync(documentId)`
 
-- Re-evaluate authorization before returning metadata.
-- Apply title, upload date, category, project, size, and uploader sorting as requested.
-- Search title, description, tags, uploader display name, and project name.
-- Return only authorized records.
+**Entrada**: identificador del documento e identidad autenticada.
+**Resultado**: flujo del archivo propio con nombre de descarga saneado, o resultado no autorizado/no encontrado sin metadatos ajenos.
 
-## Preview and Download
+**Reglas**:
 
-**Operations:** `PreviewAsync(DocumentId)`, `DownloadAsync(DocumentId)`
+- Comprueba simultáneamente identificador y propietario en el servidor antes de abrir el archivo.
+- No recibe ni resuelve rutas suministradas por el cliente.
+- Un fallo de almacenamiento devuelve un error seguro; nunca permite leer un documento ajeno.
 
-**Rules:**
+## `DeleteAsync(documentId)`
 
-- Return not-found without metadata for unauthorized or unknown IDs.
-- Preview succeeds only for authorized PDF and image content.
-- Download succeeds for every authorized supported content type.
-- Resolve a mutable share/project membership at request time rather than trusting cached UI state.
+**Entrada**: identificador del documento e identidad autenticada. La confirmación explícita es responsabilidad de la UI; cancelar no invoca el servicio.
 
-## Edit and Replace
+**Resultado**: eliminado o error seguro.
 
-**Operations:** `UpdateMetadataAsync`, `ReplaceFileAsync`
+**Reglas**:
 
-**Rules:**
+- Comprueba propiedad en el servidor para cada solicitud directa.
+- Si no existe o pertenece a otra persona, deniega sin divulgar metadatos.
+- Si se produce un fallo antes de completar la eliminación, conserva el documento disponible; los pasos de archivo/base de datos deben permitir revertir el estado previo a la confirmación.
 
-- Owner or administrator may edit metadata or replace the file.
-- Replacement validates and scans the new file before making it available.
-- Preserve document metadata and identity across a valid replacement.
-- If replacement storage fails, leave the prior file available.
+## Responsabilidades compartidas
 
-## Delete
-
-**Operation:** `DeleteAsync`
-
-**Rules:**
-
-- Confirm ownership, project-manager, or administrator permission.
-- Require explicit UI confirmation.
-- Permanently remove both file body and normal document metadata or make deletion state non-retrievable.
-
-## Sharing
-
-**Operations:** `ShareWithUserAsync`, `ShareWithTeamAsync`, `RevokeShareAsync`
-
-**Rules:**
-
-- Owner or administrator may manage sharing.
-- Create an in-app notification for each newly selected recipient.
-- Update authorized visibility immediately and revoke access without a client-side refresh assumption.
-
-## Activity and Reports
-
-**Operations:** `RecordActivityAsync`, `GetAdminReportAsync`
-
-**Rules:**
-
-- Record upload, download, replace, delete, and share actions.
-- Administrator-only report generation includes document types, active uploaders, and access patterns.
+- Los errores de tamaño, extensión, contenido, título o categoría se comunican claramente al usuario.
+- No se registran contenido, credenciales, tokens ni datos personales innecesarios.
+- No hay análisis antivirus/malware, roles avanzados, compartición, edición, sustitución, vista previa, búsqueda, auditoría ni informes en este contrato.

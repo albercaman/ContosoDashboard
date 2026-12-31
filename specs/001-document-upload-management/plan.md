@@ -1,42 +1,53 @@
-# Implementation Plan: Document Upload and Management
+# Plan de implementación: carga y administración de documentos personales
 
-**Branch**: `001-document-upload-management` | **Date**: 2026-12-30 | **Spec**: [spec.md](./spec.md)
-**Input**: Feature specification from `/specs/001-document-upload-management/spec.md`
+**Rama prevista**: `001-document-upload-management` | **Fecha**: 2026-12-31 | **Especificación**: [spec.md](./spec.md)
+**Entrada**: alcance aprobado del MVP en `/specs/001-document-upload-management/spec.md`
 
-## Summary
+## Resumen
 
-Add document upload, metadata management, controlled local file storage, search/list views, previews/downloads, sharing, notifications, activity records, and administrator reporting to ContosoDashboard. The implementation will extend the existing Blazor Server/EF Core/service architecture and enforce authorization on every document operation.
+Permitir que un empleado autenticado cargue un archivo personal cada vez, con título y categoría obligatorios y descripción opcional; validar límite de 25 MiB, extensión y contenido; guardarlo en el sistema de archivos local; y permitir que solo su propietario lo liste, descargue o elimine tras confirmar. La solución reutiliza el usuario y la autenticación existentes, persiste metadatos con EF Core y mantiene los archivos fuera de `wwwroot`. El acceso se comprueba en el servicio para cada operación, no solo en la interfaz o la ruta.
 
-## Technical Context
+Este MVP es exclusivamente de formación. No incluye análisis de malware ni garantiza que los archivos sean seguros para producción.
 
-**Language/Version**: C#; .NET 11 (`net11.0`) and ASP.NET Core 11  
-**Primary Dependencies**: ASP.NET Core 11, Blazor Server, Razor Pages, Entity Framework Core 8, SQL Server LocalDB, Bootstrap 5.3  
-**Storage**: SQL Server LocalDB for document metadata/activity/shares; local filesystem for file bodies  
-**Testing**: No test project currently exists; add focused unit/integration tests for authorization and file operations  
-**Target Platform**: Windows local training environment with LocalDB and local filesystem  
-**Project Type**: Server-rendered Blazor/Razor web application  
-**Performance Goals**: 25 MB upload in 30 seconds; 500-document list in 2 seconds; search in 2 seconds; preview in 3 seconds  
-**Constraints**: Offline-only; fail closed for unavailable/inconclusive malware scan; no external identity or cloud storage  
-**Scale/Scope**: Training-scale users and 500-document list/search scenarios
+## Contexto técnico
 
-## Constitution Check
+**Lenguaje y versión**: C#; aplicación `net11.0` y ASP.NET Core 11
+**Dependencias principales**: Blazor Server, Razor Pages, EF Core SqlServer/Tools 11.0.1, SQL Server LocalDB, Bootstrap 5.3
+**Almacenamiento**: metadatos en SQL Server LocalDB; contenido en un directorio local configurable, fuera de `wwwroot`
+**Pruebas**: proyecto mínimo `tests/ContosoDashboard.Tests`; pruebas enfocadas de validación y autorización de descarga/eliminación
+**Plataforma objetivo**: entorno local de formación en Windows
+**Tipo de proyecto**: aplicación web Blazor Server/Razor Pages existente
+**Objetivo de rendimiento**: aceptar archivos válidos de hasta 25 MiB; al menos el 95 % debe quedar disponible en menos de 30 segundos en formación local, y completar la carga debe requerir menos de 3 minutos para el usuario
+**Restricciones**: una sola carga por petición; título y categoría requeridos; extensión y contenido deben coincidir con la lista permitida; almacenamiento local; sin nuevas identidades ni servicios externos
+**Escala y alcance**: uso personal en formación; no se añaden asociaciones ni permisos de proyectos, tareas o equipos
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+### Línea base de EF Core
 
-### Pre-design gate
+El proyecto apunta a `net11.0`; `Microsoft.EntityFrameworkCore.SqlServer` y
+`Microsoft.EntityFrameworkCore.Tools` se han alineado en la última versión
+estable consultada, 11.0.1. La matriz de Microsoft asocia EF Core 11 con .NET
+11. La restauración y compilación posteriores finalizaron correctamente, con
+cero errores; queda pendiente validar las pruebas del feature y el uso de
+LocalDB durante la implementación. La compilación conserva una advertencia
+NU1903 de alta gravedad para `Microsoft.Bcl.Cryptography` 10.0.2.
 
-- **Offline/local execution:** PASS. SQL Server LocalDB and local filesystem are the selected storage implementations.
-- **Authorization/data isolation:** PASS if all service and HTTP delivery operations perform current-user object authorization.
-- **Separation of concerns:** PASS. Models, EF Core data access, document/storage/scanner abstractions, services, and Blazor/Razor UI remain separate.
-- **Testability/observability:** PASS with targeted authorization and file-operation tests plus structured failure logging.
-- **Training/safety boundaries:** PASS with explicit mock-security and scanner-availability limitations retained.
-- **Technology baseline:** PASS. The project target and documentation use .NET 11 / ASP.NET Core 11. Existing Entity Framework Core 8 package references are retained and must be validated against the target during implementation; no dependency upgrade is included in this feature plan.
+## Comprobación de la Constitución
 
-No feature-specific unresolved clarification remains. Named-team sharing requires minimal `Team` and `TeamMember` entities because the current codebase has no team aggregate.
+### Puerta previa al diseño
 
-## Project Structure
+- **Formación y límites de seguridad**: CUMPLE; se declara que no hay escaneo de malware y no se presenta el MVP como apto para producción.
+- **Ejecución local y sin nube**: CUMPLE; LocalDB y sistema de archivos local.
+- **Autorización y aislamiento**: CUMPLE en diseño; identidad autenticada como propietario y autorización por objeto en lista, descarga y eliminación, también ante acceso directo por identificador.
+- **Separación de responsabilidades**: CUMPLE; interfaz de usuario, servicio, persistencia, validación y almacenamiento tienen límites claros.
+- **Pruebas mínimas y deterministas**: CUMPLE; cobertura enfocada de validación y denegación entre usuarios para descarga y eliminación.
+- **Línea base tecnológica**: CUMPLE; el proyecto usa `net11.0` y EF Core 11.0.1, alineados según la matriz de plataformas de Microsoft.
+- **Complejidad**: CUMPLE; no se añaden entidades de equipo, compartición, auditoría, análisis antivirus, nube ni abstracciones para funciones excluidas.
 
-### Documentation (this feature)
+No quedan aclaraciones funcionales pendientes para este diseño. El límite se fija en 25 MiB (26.214.400 bytes), incluido ese tamaño.
+
+## Estructura del proyecto
+
+### Documentación de la característica
 
 ```text
 specs/001-document-upload-management/
@@ -47,48 +58,46 @@ specs/001-document-upload-management/
 ├── contracts/
 │   ├── document-service-contract.md
 │   └── http-delivery-contract.md
-└── tasks.md             # Phase 2 output; not created by /speckit.plan
+└── tasks.md
 ```
 
-### Source Code (repository root)
+### Código previsto (no se modifica en esta planificación)
 
 ```text
 ContosoDashboard/
-├── Models/
-│   ├── Document.cs
-│   ├── DocumentTag.cs
-│   ├── DocumentShare.cs
-│   ├── DocumentActivity.cs
-│   ├── Team.cs
-│   └── TeamMember.cs
-├── Data/
-│   └── ApplicationDbContext.cs
+├── Models/Document.cs
+├── Data/ApplicationDbContext.cs
 ├── Services/
 │   ├── IDocumentService.cs
 │   ├── DocumentService.cs
 │   ├── IFileStorageService.cs
 │   ├── LocalFileStorageService.cs
-│   ├── IFileScanner.cs
-│   └── LocalFileScanner.cs
-├── Pages/
-│   └── Documents.razor and focused task/dashboard integrations
-└── wwwroot/
+│   ├── IFileValidator.cs
+│   └── FileValidator.cs
+└── Pages/
+    ├── Documents.razor
+    └── rutas autenticadas de carga, descarga y eliminación
+tests/
+└── ContosoDashboard.Tests/
 ```
 
-**Structure Decision**: Extend the existing web application rather than introducing a second project or microservice. Add a document service and storage/scanner interfaces, EF entities, controlled HTTP delivery endpoints, and focused Blazor/Razor views.
+**Decisión de estructura**: ampliar la aplicación web y el modelo `User` existentes. `Document` mantiene una relación de propietario con `User`; no se crean usuarios, roles ni entidades de proyecto/tarea/equipo nuevas. La lógica de autorización reside en el servicio y se vuelve a aplicar en cada acceso directo.
 
-## Complexity Tracking
+## Alcance del MVP
 
-No constitutional or architectural violations are identified. Existing Entity
-Framework Core 8 package references are retained; their compatibility with
-.NET 11 must be confirmed during implementation rather than upgraded as part of
-this documentation alignment.
+Incluye: carga individual; título y categoría obligatorios; descripción opcional; máximo de 25 MiB; tipos y extensiones permitidos con validación del contenido; almacenamiento local; lista propia; descarga propia; eliminación propia con confirmación; denegación de acceso cruzado; pruebas enfocadas.
 
-## Post-design constitution re-check
+Quedan fuera: proyectos, tareas y equipos; roles avanzados; compartición; búsqueda y filtros; vista previa; dashboard; notificaciones; auditoría e informes; cargas en lote; almacenamiento en nube; análisis de malware. La lista de categorías es solo vocabulario descriptivo y no crea relaciones con proyectos o equipos.
 
-- **Offline/local execution:** PASS.
-- **Authorization/data isolation:** PASS in design; implementation must prove direct-object and mutation authorization with integration tests.
-- **Separation of concerns:** PASS.
-- **Testable changes/observability:** PASS in design; add focused test project and structured diagnostics.
-- **Training/safety:** PASS.
-- **Technology baseline:** PASS. The project target and constitution now agree on .NET 11 / ASP.NET Core 11. Validate the existing Entity Framework Core 8 package references against the target before relying on them. No feature implementation should add external cloud or identity dependencies.
+## Complejidad
+
+No se identifican excepciones a la Constitución ni complejidad adicional que requiera justificación.
+
+## Revisión de la Constitución tras el diseño
+
+- **Ejecución local**: CUMPLE; base de datos local y archivos fuera de `wwwroot`.
+- **Autorización y aislamiento**: CUMPLE en el contrato; se deben verificar propietario y usuario autenticado en el servidor para listar, descargar y eliminar. Las pruebas deben cubrir propietario y otro usuario.
+- **Separación de responsabilidades**: CUMPLE; validación, servicio de documentos, persistencia y almacenamiento local quedan separados.
+- **Pruebas y diagnóstico**: CUMPLE; conjunto pequeño y determinista; errores claros sin registrar contenido de archivos, credenciales ni datos personales.
+- **Límites de formación**: CUMPLE; la ausencia de análisis de malware está destacada como limitación no apta para producción.
+- **Tecnología**: CUMPLE; `net11.0` y EF Core 11.0.1 comparten la versión principal. La compilación, pruebas y acceso a LocalDB deben verificarse durante la implementación.

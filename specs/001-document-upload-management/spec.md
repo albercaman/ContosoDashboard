@@ -1,159 +1,134 @@
-# Feature Specification: Document Upload and Management
+# Feature Specification: Gestión de carga y administración de documentos
 
-**Feature Branch**: `Not specified`  
+**Feature Branch**: `001-document-upload-management`
 **Created**: 2026-12-30  
 **Status**: Draft  
-**Input**: User-provided requirements: `StakeholderDocs/document-upload-and-management-feature.md`
+**Input**: Actualización aprobada del alcance MVP para la carga y administración de documentos
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Upload a document (Priority: P1)
+### User Story 1 - Cargar un documento personal (Priority: P1)
 
-An employee uploads one or more work documents, supplies a title and category, and optionally adds a description, project, and search tags. The employee can tell whether each file is being uploaded and whether it succeeded.
+Un empleado autenticado selecciona un único documento propio, introduce su título, una categoría y opcionalmente una descripción, y lo carga en el sistema. Después, recibe un resultado claro que indica si la carga se ha aceptado o rechazado.
 
-**Why this priority**: A safe, understandable upload is the foundation for centralizing work documents.
+**Why this priority**: La carga validada es el punto de entrada principal del MVP y permite conservar documentos personales en un entorno de formación local.
 
-**Independent Test**: Upload supported personal and project files with valid metadata; verify their details and availability to permitted users. Separately attempt invalid files and verify rejection.
+**Independent Test**: Cargar un documento válido con metadatos completos y validar que queda disponible solo para su propietario; intentar archivos mayores de 25 MB y tipos no permitidos y comprobar su rechazo.
 
 **Acceptance Scenarios**:
 
-1. **Given** an authenticated employee with access to a project, **When** they select supported files within the per-file limit, provide the required title and category, and submit, **Then** each file is stored and listed with its metadata, upload date, uploader, size, and type, and the user sees progress and a success result.
-2. **Given** a selected file is larger than 25 MB, has an unsupported type, or is identified as malicious, **When** the employee submits it, **Then** that file is rejected with a clear explanation and is not made available as a document.
-3. **Given** the employee uploads several files and one fails validation, **When** processing completes, **Then** the user receives a result for each file and valid files are not silently lost because another file failed.
-4. **Given** the employee has selected a file and supplied the required information, **When** they complete the upload, **Then** the upload flow requires no more than three user actions.
+1. **Given** un empleado autenticado que selecciona un único archivo permitido de 25 MB o menos, **When** proporciona un título y una categoría y confirma la carga, **Then** el documento se guarda en el almacenamiento local y queda asociado a su cuenta personal con descripción opcional, categoría, fecha de carga, tamaño y tipo.
+2. **Given** un empleado autenticado selecciona un archivo que supera 25 MB, **When** confirma la carga, **Then** el sistema rechaza el archivo, explica el límite y no crea un documento disponible.
+3. **Given** un empleado autenticado selecciona un tipo de archivo no permitido, **When** confirma la carga, **Then** el sistema rechaza el archivo, informa de los tipos permitidos y no crea un documento disponible.
+4. **Given** un empleado autenticado introduce un título vacío o no selecciona una categoría, **When** confirma la carga, **Then** el sistema solicita los datos obligatorios y no crea el documento.
+5. **Given** un empleado selecciona varios archivos a la vez, **When** inicia la carga, **Then** el sistema informa que el MVP admite una carga de un único archivo y no procesa el conjunto.
 
 ---
 
-### User Story 2 - Find and access permitted documents (Priority: P1)
+### User Story 2 - Consultar y descargar documentos propios (Priority: P1)
 
-Employees find their own documents, documents shared with them, and documents for projects they are permitted to access. They can browse, sort, filter, search, download, and preview supported documents.
+Un empleado autenticado consulta únicamente sus propios documentos y puede descargar un documento del que es propietario.
 
-**Why this priority**: Centralized documents are valuable only when people can find and use them without exposing other employees' documents.
+**Why this priority**: Permitir acceso restringido a los documentos personales aporta valor práctico sin ampliar el alcance a proyectos, equipos ni compartición.
 
-**Independent Test**: Seed documents with different owners, projects, categories, and shares; verify list, search, filtering, sorting, previews, downloads, and access restrictions for representative roles.
+**Independent Test**: Crear documentos para dos empleados; comprobar que cada usuario solo ve y puede descargar sus documentos y que las solicitudes directas sobre documentos ajenos son denegadas.
 
 **Acceptance Scenarios**:
 
-1. **Given** an employee has uploaded documents, **When** they open My Documents, **Then** they can see title, category, upload date, file size, and associated project, and can sort by title, date, category, or size and filter by category, project, or date range.
-2. **Given** an employee is a member of a project, **When** they open that project's documents, **Then** they can view and download the documents associated with that project.
-3. **Given** a Team Lead has team members who uploaded documents, **When** they open the team document view, **Then** they can view and download those team members' documents but cannot edit, replace, or delete another user's document without separate permission.
-4. **Given** an Administrator opens document management, **When** they view or search documents, **Then** documents across all users and projects are available to them.
-5. **Given** a user searches by title, description, tag, uploader, or project, **When** matching documents exist, **Then** only documents the user is authorized to access appear in results.
-6. **Given** a user can access a PDF or image, **When** they choose preview, **Then** the document is viewable in the browser without downloading; other supported file types remain downloadable.
-7. **Given** a user does not have permission to a document, **When** they browse, search, preview, or request its download, **Then** the document's contents and metadata are not disclosed.
+1. **Given** un empleado autenticado tiene documentos propios, **When** abre la sección de documentos personales, **Then** ve una lista con título, descripción si existe, categoría, fecha de carga, tamaño y tipo.
+2. **Given** existen documentos de varios empleados, **When** un empleado abre la lista, **Then** solo aparecen los documentos cuyo propietario es ese empleado.
+3. **Given** un empleado propietario solicita la descarga de uno de sus documentos, **When** el documento existe y pertenece a su cuenta, **Then** el sistema entrega el archivo.
+4. **Given** un empleado intenta descargar el documento de otro usuario mediante identificación directa o navegación de la interfaz, **When** se procesa la solicitud, **Then** el sistema deniega el acceso y no revela el contenido ni los metadatos del documento ajeno.
 
 ---
 
-### User Story 3 - Maintain document information and files (Priority: P2)
+### User Story 3 - Confirmar y eliminar un documento propio (Priority: P2)
 
-Document owners keep their document information current, replace an outdated file, and remove documents they no longer need. Project Managers can remove documents associated with their projects.
+Un empleado propietario puede iniciar la eliminación de uno de sus documentos y debe confirmar la acción antes de que el documento deje de estar disponible.
 
-**Why this priority**: Accurate, current documents prevent teams from relying on stale or incorrectly described information.
+**Why this priority**: La eliminación reversible hasta confirmación evita borrados accidentales y completa el ciclo básico de administración personal.
 
-**Independent Test**: As an owner, edit metadata, replace a file, and delete a document; separately verify project-manager deletion permissions and that unauthorized users cannot perform these actions.
+**Independent Test**: Como propietario, cancelar y confirmar una eliminación; comprobar que el documento desaparece solo tras la confirmación. Como otro usuario, intentar eliminar el documento ajeno y comprobar la denegación.
 
 **Acceptance Scenarios**:
 
-1. **Given** a user uploaded a document, **When** they edit its title, description, category, or tags, **Then** the updated information is shown in document lists and search.
-2. **Given** a user uploaded a document, **When** they replace its file with a valid supported file, **Then** the replacement becomes the downloadable and previewable file while the document's metadata remains associated with it.
-3. **Given** a user owns a document or is a Project Manager for its associated project, **When** they confirm deletion, **Then** the document and its file are permanently removed.
-4. **Given** a user is not authorized to edit, replace, or delete a document, **When** they attempt that action, **Then** the action is denied and the document remains unchanged.
+1. **Given** un empleado propietario solicita eliminar uno de sus documentos, **When** cancela la confirmación, **Then** el documento y su archivo permanecen sin cambios.
+2. **Given** un empleado propietario solicita eliminar uno de sus documentos, **When** confirma la eliminación, **Then** el documento y su archivo dejan de estar disponibles y ya no aparecen en su lista.
+3. **Given** un empleado intenta eliminar el documento de otro usuario, **When** solicita la acción, **Then** el sistema deniega la operación y conserva el documento ajeno.
 
 ---
-
-### User Story 4 - Share documents and receive updates (Priority: P2)
-
-Document owners share a document with named users or teams. Recipients are notified and can find shared documents in Shared with Me. Project members are notified when a new document is added to one of their projects.
-
-**Why this priority**: Controlled sharing reduces reliance on uncontrolled copies and helps relevant team members discover new material.
-
-**Independent Test**: Share a document with a user and a team, verify notifications and recipient visibility, then verify that users outside the share and project remain unable to access it.
-
-**Acceptance Scenarios**:
-
-1. **Given** a user owns a document, **When** they share it with specific users or a team, **Then** only the selected recipients gain access and receive an in-app notification.
-2. **Given** a user received a document share, **When** they open Shared with Me, **Then** the shared document is listed and can be opened according to the granted access.
-3. **Given** a new document is added to a project, **When** project notifications are issued, **Then** the project's members receive an in-app notification.
-4. **Given** a share is not granted to a user, **When** they search for or request the shared document, **Then** they do not see or access it unless another permission independently grants access.
-
----
-
-### User Story 5 - Use document features in work and oversight views (Priority: P3)
-
-Employees work with documents from task details and the dashboard. Administrators review document activity and generate summary reports.
-
-**Why this priority**: Existing work context and oversight make document management easier to adopt and support audit needs after core upload and access are available.
-
-**Independent Test**: Attach a document from a task and verify its project association; verify dashboard recent items and counts; create representative activity and confirm the administrator's reports and activity records.
-
-**Acceptance Scenarios**:
-
-1. **Given** a user is viewing a task, **When** they view related documents or upload a document there, **Then** the document is associated with the task's project.
-2. **Given** a user has uploaded documents, **When** they open the dashboard, **Then** Recent Documents shows their five most recently uploaded documents and the dashboard summary shows their document count.
-3. **Given** document uploads, downloads, deletions, and sharing have occurred, **When** an Administrator reviews activity or generates a report, **Then** the activity is recorded and reports show document types, active uploaders, and access patterns.
 
 ### Edge Cases
 
-- A file has a supported extension but is identified as malicious, or cannot be scanned; it must not become available for access.
-- The user selects a file exactly at the size limit, just over the limit, or of a type that is not supported.
-- Multiple files are submitted together and only some pass validation or complete successfully.
-- Two uploaded files have the same user-supplied filename; neither document may overwrite or expose the other's contents.
-- A user loses project membership or a share while viewing, searching for, or downloading a document.
-- A project, task, team, or recipient is no longer available when a document is uploaded or shared.
-- A document has no associated project, has no optional description or tags, or has no search matches.
-- A deletion is canceled, or an upload, replacement, or deletion fails; the user must receive a clear result and no unauthorized or misleading document state may be shown.
-- An unauthorized user guesses a document reference or tries to reach a document through a list, search result, preview, or download.
+- Un archivo tiene exactamente 25 MB y debe aceptarse si también cumple el tipo permitido.
+- Un archivo tiene más de 25 MB y debe rechazarse antes de quedar disponible.
+- Un archivo tiene una extensión permitida pero su tipo real no coincide con el tipo permitido; debe rechazarse.
+- Un empleado selecciona varios archivos a la vez; no debe producirse una carga parcial ni confusa.
+- Un empleado intenta acceder a un documento ajeno por URL, identificador o cualquier acción directa.
+- El propietario cancela la confirmación de eliminación o el proceso de eliminación falla; el documento debe permanecer disponible.
+- El archivo existe en la lista pero ya no está disponible en el almacenamiento local; el sistema debe mostrar un resultado de error claro sin revelar documentos ajenos.
+- Nombres de archivo duplicados entre documentos personales no deben sobrescribir ni mezclar el contenido almacenado.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The system MUST allow employees to upload one or more files in PDF, Microsoft Word, Excel, or PowerPoint, plain text, JPEG, or PNG formats, with a maximum size of 25 MB per file.
-- **FR-002**: The system MUST require a document title and one of these categories for each upload: Project Documents, Team Resources, Personal Files, Reports, Presentations, or Other.
-- **FR-003**: The system MUST allow an optional description, associated project, and user-defined tags for a document.
-- **FR-004**: The system MUST record each document's upload date and time, uploader, file size, and file type.
-- **FR-005**: The system MUST show upload progress and a clear success or failure result for each submitted file.
-- **FR-006**: The system MUST reject files that exceed the size limit, have an unsupported type, or are identified as infected or malicious, and MUST NOT make them available to users. If a file cannot be scanned, the system MUST treat it as rejected.
-- **FR-007**: The system MUST store uploaded files in the local training environment without requiring cloud services, and MUST restrict file access according to the user's permissions.
-- **FR-008**: The system MUST enforce existing application roles and ownership or membership when granting document access: employees can upload personal documents and documents for assigned projects; Team Leads can upload and view/download documents uploaded by their team members; Project Managers can upload and view/download documents associated with their projects; and Administrators can access and manage all documents for audit and compliance.
-- **FR-009**: All members of a project MUST be able to view and download its documents. Users MUST be able to view and download any other document for which they have owner, project, administrator, or explicit share permission.
-- **FR-010**: The system MUST provide My Documents and project document views with title, category, upload date, file size, and associated project; users MUST be able to sort by title, upload date, category, or file size and filter by category, project, or date range.
-- **FR-011**: The system MUST provide document search across title, description, tags, uploader name, and associated project, and MUST return only documents the searching user is authorized to access.
-- **FR-012**: The system MUST allow users to preview accessible PDF and image files in the browser and download any accessible supported document.
-- **FR-013**: Document owners MUST be able to edit the title, description, category, and tags and replace the file with a valid supported file. Administrators MUST be able to perform these actions for any document.
-- **FR-014**: Document owners MUST be able to delete their documents; Project Managers MUST be able to delete documents associated with their projects; and Administrators MUST be able to delete any document. Deletion MUST require user confirmation and permanently remove the document.
-- **FR-015**: Document owners MUST be able to share documents with specific users or teams. Administrators MUST be able to manage sharing for any document. The system MUST notify recipients in-app and list their shared documents in Shared with Me.
-- **FR-016**: The system MUST associate documents uploaded from task details with the task's project and show related documents from task details.
-- **FR-017**: The dashboard MUST show the user's five most recently uploaded documents in Recent Documents and include the user's document count in its summary cards.
-- **FR-018**: The system MUST notify project members when a new document is added to their project.
-- **FR-019**: The system MUST record document uploads, downloads, deletions, and sharing activity and allow Administrators to generate reports on most uploaded document types, most active uploaders, and document access patterns.
-- **FR-020**: The system MUST meet the upload, list, search, and preview response times defined in Success Criteria under the stated conditions.
+- **FR-001**: El sistema MUST permitir que un empleado autenticado cargue un único archivo a la vez a sus documentos personales.
+- **FR-002**: El sistema MUST requerir un título y una categoría para cada carga; la descripción MUST ser opcional.
+- **FR-003**: El sistema MUST registrar y mostrar la fecha de carga, el tamaño y el tipo de cada archivo.
+- **FR-004**: El sistema MUST rechazar archivos mayores de 25 MB y archivos cuyo tipo no esté permitido.
+- **FR-005**: El sistema MUST aceptar únicamente los tipos de archivo definidos para el MVP: PDF, Word (`.doc`, `.docx`), Excel (`.xls`, `.xlsx`), PowerPoint (`.ppt`, `.pptx`), texto plano (`.txt`), JPEG (`.jpg`, `.jpeg`) y PNG (`.png`).
+- **FR-006**: El sistema MUST validar tanto la extensión como el tipo de archivo antes de aceptar la carga.
+- **FR-007**: El sistema MUST almacenar los archivos admitidos en el sistema de archivos local del entorno de formación.
+- **FR-008**: El sistema MUST conservar la autenticación existente y tratar el usuario autenticado como propietario de los documentos que carga.
+- **FR-009**: El sistema MUST aplicar autorización a nivel de objeto en la lista, descarga y eliminación.
+- **FR-010**: El sistema MUST listar únicamente los documentos cuyo propietario sea el empleado autenticado.
+- **FR-011**: El sistema MUST permitir al propietario descargar sus propios documentos.
+- **FR-012**: El sistema MUST denegar la descarga y la eliminación de documentos que pertenezcan a otro empleado sin revelar contenido ni metadatos ajenos.
+- **FR-013**: El sistema MUST requerir una confirmación explícita antes de eliminar un documento.
+- **FR-014**: Tras cancelar o fallar una eliminación, el sistema MUST mantener el documento sin cambios y mostrar un resultado claro.
+- **FR-015**: El sistema MUST mostrar una explicación clara cuando el archivo sea demasiado grande, tenga un tipo no permitido o no pase la validación.
+- **FR-016**: El sistema MUST contener, como parte de la verificación mínima, pruebas automatizadas enfocadas de validación de archivos y denegación entre usuarios para descarga y eliminación.
+
+*Supuestos*:
+
+- Las categorías disponibles se heredan del vocabulario básico del sistema de documentos y pueden incluir Documentos de proyecto, Recursos de equipo, Archivos personales, Informes, Presentaciones y Otros; en este MVP no se asocia ningún documento a proyectos o equipos.
+- La denominación exacta de categorías no modifica el modelo básico; deben existir opciones predefinidas y una opción «Otros».
+- El sistema utiliza las identidades y la autenticación existentes de ContosoDashboard, sin proveedores externos ni cuentas nuevas.
+- Los archivos válidos se identifican por una combinación de extensión y tipo admitidos; no se realizan análisis antivirus ni escaneo de malware.
+- Los fallos de almacenamiento o del proceso de eliminación deben responder de forma visible y segura sin dejar cargas parcialmente disponibles.
+
+*Límites explícitos excluidos del MVP*:
+
+- Asociación a proyectos o tareas.
+- Gestión de equipos.
+- Roles avanzados o acceso administrativo global.
+- Compartición de documentos.
+- Búsqueda, filtrado avanzado, ordenación avanzada o vista previa en navegador.
+- Integraciones con dashboard, novedades o notificaciones.
+- Registros de auditoría y informes.
+- Cargas en lote, cargas mixtas o resultados parciales por archivo.
+- Almacenamiento en nube.
+- Escaneo de malware o antivirus.
 
 ### Key Entities *(include if feature involves data)*
 
-- **Document**: A work-related file and its title, description, category, tags, file details, uploader, upload time, and optional project or task association.
-- **Employee**: A dashboard user whose role, ownership, team membership, or project membership determines document permissions.
-- **Project and Task**: Work contexts to which documents may be associated; tasks inherit the project context for their documents.
-- **Document Share**: A permission relationship granting specified users or teams access to a document.
-- **Document Activity**: A record of document uploads, downloads, deletions, and sharing for oversight and reporting.
-
-### Assumptions
-
-- The feature uses the ContosoDashboard's existing employee identities, roles, teams, project assignments, tasks, and in-app notification capability.
-- The offline training environment provides a locally available file scanning capability; an unavailable scan fails closed and prevents the file from becoming accessible.
-- Team Leads' and Project Managers' general management access is limited to the specific operations defined here: they can upload and view/download within their scope; owners can edit, replace, and share their own documents; Project Managers and Administrators have the deletion rights stated in FR-014; Administrators can manage all documents.
-- Core document functionality is available without cloud connectivity. Azure migration design and the implementation's internal storage and data model are outside this user-facing specification.
-- The three-action upload goal counts selecting file(s), supplying required information, and submitting the upload; optional fields do not require additional actions.
+- **Documento**: Archivo personal con título, descripción opcional, categoría, fecha de carga, tamaño, tipo y propietario.
+- **Empleado**: Usuario autenticado existente que puede cargar, listar, descargar y eliminar únicamente sus documentos propios.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: On a typical network, a supported file of up to 25 MB completes upload within 30 seconds.
-- **SC-002**: A document list containing up to 500 documents loads within 2 seconds.
-- **SC-003**: Document searches return results within 2 seconds.
-- **SC-004**: A supported document preview loads within 3 seconds.
-- **SC-005**: A user can select file(s), provide required information, and submit an upload in no more than three actions.
-- **SC-006**: Within three months of launch, at least 70% of active dashboard users have uploaded at least one document.
-- **SC-007**: Within three months of launch, the average time for users to locate a document is under 30 seconds and at least 90% of uploaded documents are properly categorized.
-- **SC-008**: Authorization checks demonstrate that no user can view, search, preview, or download documents outside their granted permissions; the feature has zero reported security incidents related to document access.
+- **SC-001**: El 100 % de los archivos superiores a 25 MB son rechazados antes de crear un documento disponible.
+- **SC-002**: El 100 % de los tipos de archivo fuera de la lista permitida son rechazados antes de crear un documento disponible.
+- **SC-003**: Un empleado puede completar la carga de un archivo válido con título y categoría en menos de 3 minutos.
+- **SC-004**: Al menos el 95 % de las cargas válidas quedan disponibles en menos de 30 segundos en el entorno local de formación.
+- **SC-005**: La lista personal nunca muestra documentos de otros propietarios en pruebas representativas con dos o más empleados.
+- **SC-006**: El 100 % de los intentos directos de descarga o eliminación por un usuario distinto del propietario son denegados.
+- **SC-007**: Una eliminación cancelada conserva el 100 % del archivo y sus metadatos sin cambios.
+- **SC-008**: El conjunto mínimo automatizado pasa y cubre explícitamente validación de tamaño/tipo y denegación entre usuarios para descarga y eliminación.
+
+---
+
+**Limitación de formación**: Esta especificación describe un MVP de entrenamiento. Los archivos cargados NO pasan por escaneo de malware ni garantías antivirus y no deben presentarse como seguros para uso de producción.

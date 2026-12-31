@@ -148,6 +148,11 @@ Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta vers
 
 ## 7. Generar el archivo de tareas utilizando la especificación, el plan y la constitución
 
+- Ejecutar en chat `/speckit.tasks`
+- Al ser tan complejo, se cambian los ficheros de specs, etc. a español
+- Se cambia la versión de EF Core (8) a la compatible con .NET 11
+   + Microsoft.EntityFrameworkCore.SqlServer
+   + Microsoft.EntityFrameworkCore.Tools
 
 ## 8. Implementa las tareas necesarias para una aplicación MVP (Producto Mínimo Viable)
 

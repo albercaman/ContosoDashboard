@@ -1,35 +1,45 @@
-# Specification Quality Checklist: Document Upload and Management
+# Lista de calidad de la especificación: Gestión de carga y administración de documentos
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning  
-**Created**: 2026-12-30  
-**Feature**: [spec.md](../spec.md)
+**Propósito**: Validar la completitud y la calidad de la especificación antes de proceder a la planificación
+**Creada**: 2026-12-31
+**Característica**: [spec.md](../spec.md)
 
-## Content Quality
+## Calidad del contenido
 
-- [x] No implementation details (languages, frameworks, APIs)
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [x] No incluye detalles de implementación (lenguajes, frameworks o APIs)
+- [x] Está centrada en el valor para el usuario y las necesidades de negocio
+- [x] Está escrita para perfiles no técnicos
+- [x] Todas las secciones obligatorias están completas
 
-## Requirement Completeness
+## Completitud de requisitos
 
-- [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [x] No quedan marcadores [NEEDS CLARIFICATION]
+- [x] Los requisitos son comprobables y no ambiguos
+- [x] Los criterios de éxito son medibles
+- [x] Los criterios de éxito son independientes de la tecnología
+- [x] Todos los escenarios de aceptación están definidos
+- [x] Los casos límite están identificados
+- [x] El alcance está claramente delimitado
+- [x] Las dependencias y los supuestos están identificados
 
-## Feature Readiness
+## Preparación de la característica
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [x] Todos los requisitos funcionales tienen criterios de aceptación claros
+- [x] Los escenarios cubren las cargas primarias y el acceso de documentos propios
+- [x] La característica cumple los resultados medibles definidos
+- [x] No se filtran detalles de implementación a la especificación
 
-## Notes
+## Alcance y limitaciones
 
-- Validation passed: scenarios cover upload/validation, authorized discovery and access, maintenance, sharing and notifications, task/dashboard integration, and administration/reporting. Requirements retain the specified offline training boundary while leaving implementation mechanics and cloud migration design to later planning.
-- No clarification markers remain; no blocking issues were found. Ready for `/speckit.clarify` or `/speckit.plan`.
+- [x] Se excluyen expresamente proyectos, tareas, equipos, compartición, búsqueda, vista previa, dashboard, notificaciones, auditoría, cargas múltiples y nube
+- [x] Se declara que el almacenamiento es local
+- [x] Se declara que el escaneo de malware está fuera del MVP de formación
+- [x] Se conserva la autorización de objetos y la autenticación existente
+- [x] Se requiere una verificación automatizada mínima y enfocada
+
+## Notas
+
+- Validación completada: la especificación permite una carga personal única, metadatos básicos, validación de 25 MB y tipos permitidos, listado propio, descarga propia y eliminación confirmada propia.
+- Se preservan el identificador de característica `001-document-upload-management`, la rama `001-document-upload-management` y la estructura obligatoria de Spec Kit.
+- Queda expresamente documentada la limitación de formación: las cargas no se someten a escaneo de malware.
+- Se incluyen requisitos de pruebas enfocadas para validación de archivos y denegación entre usuarios en descarga y eliminación.

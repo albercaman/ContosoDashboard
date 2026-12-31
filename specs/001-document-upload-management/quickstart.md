@@ -1,72 +1,51 @@
-# Document Upload Management Quickstart
+# Guía rápida de validación del MVP
 
-## Prerequisites
+Guía para validar la carga, el acceso personal y la eliminación una vez implementado el plan. No sustituye las pruebas automatizadas.
 
-- .NET 11 SDK.
-- Windows with SQL Server LocalDB available.
-- Repository dependencies restored.
-- The active application database created or updated.
-- Access to a configured local document scanner or use the test mode that rejects uploads when scanning is unavailable.
-- Sample test users: Administrator, Project Manager, Team Lead, and Employee.
+## Requisitos previos
 
-## Start the Application
+- SDK de .NET 11 instalado y dependencias restauradas.
+- Windows con SQL Server LocalDB configurado para la aplicación.
+- Directorio de almacenamiento local configurado fuera de `ContosoDashboard/wwwroot` y con permisos de escritura para el proceso.
+- Cuenta de empleado de formación. Para comprobar el aislamiento, disponer de dos identidades de empleado en los datos de prueba.
+- El proyecto usa EF Core 11.0.1, alineado con `net11.0`; restore, compilación y pruebas deben pasar antes de validar los escenarios.
+
+## Compilar y ejecutar las pruebas focalizadas
+
+Desde la raíz del repositorio:
 
 ```powershell
-Set-Location <repo-root>\ContosoDashboard
-dotnet run
+dotnet restore ContosoDashboard/ContosoDashboard.csproj
+dotnet build ContosoDashboard/ContosoDashboard.csproj
+dotnet test tests/ContosoDashboard.Tests/ContosoDashboard.Tests.csproj
 ```
 
-Sign in through the mock login page using the seeded training users.
+**Resultado esperado**: compilación sin errores y pruebas focalizadas correctas. Las advertencias existentes, incluidas NU1903, deben revisarse y no confundirse con errores ni con una confirmación de compatibilidad oficial.
 
-## Validate Upload
+## Iniciar la aplicación
 
-1. Sign in as Ni Kang.
-2. Open the document upload view and select one PDF/image under 25 MB.
-3. Enter a title and category, optionally select a project and task.
-4. Submit and verify per-file progress, success, metadata, uploader, size, and content type.
+```powershell
+dotnet run --project ContosoDashboard/ContosoDashboard.csproj
+```
 
-**Expected:** The file appears in My Documents and is not stored under its user-provided filename.
+Iniciar sesión mediante la autenticación de formación existente como empleado. Abrir «Mis documentos».
 
-## Validate Rejection
+## Escenarios de validación
 
-Test a file over 25 MB, an unsupported extension, and a file while the scanner is unavailable.
+1. **Carga válida**: cargar un único PDF permitido de menos de 25 MiB, con título y categoría y sin descripción. Comprobar que se muestra en la lista propia con fecha, tamaño y tipo.
+2. **Metadatos obligatorios**: intentar cargar sin título y luego sin categoría. Cada intento debe rechazarse y no crear un documento disponible.
+3. **Límite**: cargar un archivo de exactamente 26.214.400 bytes y otro de 26.214.401 bytes. El primero debe aceptarse si su formato es válido; el segundo debe rechazarse antes de estar disponible.
+4. **Formato**: intentar una extensión no permitida y un archivo cuyo contenido no concuerde con una extensión permitida. Ambos deben rechazarse con explicación; el MIME declarado por el navegador no debe eludir la validación.
+5. **Carga individual**: comprobar que la interfaz no admite procesar varios archivos como una única operación.
+6. **Lista y descarga propias**: como propietario, comprobar que la lista contiene solo sus documentos y que puede descargar un archivo propio.
+7. **Aislamiento directo**: como segundo empleado, usar directamente el identificador de descarga del documento del primero. El acceso debe denegarse sin entregar contenido ni metadatos ajenos. Confirmar que la lista del segundo sigue mostrando solo sus propios documentos.
+8. **Eliminación confirmada**: cancelar la confirmación y verificar que no cambia nada. Repetir y confirmar; el documento debe dejar de aparecer y su archivo debe dejar de estar disponible.
+9. **Denegación de eliminación**: como segundo empleado, intentar enviar directamente una eliminación para el identificador del primero. Debe denegarse y el documento del propietario debe seguir disponible.
 
-**Expected:** Each file receives a specific rejection; no rejected file becomes accessible or appears in document lists.
+**Resultado esperado**: las pruebas automatizadas cubren validación de tamaño/tipo y los casos de propietario frente a otro usuario para descarga y eliminación. Los intentos no autorizados no revelan el contenido ni metadatos del documento ajeno.
 
-## Validate Authorization
+## Límite de seguridad
 
-1. Sign in as Ni Kang and create personal and project documents.
-2. Sign in as another Employee who is not a project member and attempt direct preview/download by document ID.
-3. Sign in as the Project Manager and Team Lead scopes and verify only the permissions described by the feature.
-4. Sign in as the Administrator and verify cross-user audit access.
+Este MVP de formación no escanea malware y no garantiza que un archivo sea seguro. No usar las cargas con datos sensibles ni presentar el flujo como apto para producción.
 
-**Expected:** Unauthorized metadata, preview, download, edit, replacement, deletion, and sharing are denied.
-
-## Validate Search and Views
-
-1. Upload documents with categories, projects, descriptions, and tags.
-2. Open My Documents and Shared with Me.
-3. Sort and filter by title, upload date, category, project, and size.
-4. Search by title, description, tag, uploader, and project.
-5. Open PDF/image preview and download representative office/text files.
-
-**Expected:** Lists complete within 2 seconds for up to 500 documents; searches complete within 2 seconds; preview loads within 3 seconds.
-
-## Validate Maintenance and Sharing
-
-1. As the owner, edit metadata and replace a file.
-2. Share it with a named user and named team.
-3. Verify recipients receive in-app notifications and can find the document in Shared with Me.
-4. Revoke a share and confirm the recipient loses access.
-5. Delete with confirmation as owner, project manager, or administrator as permitted.
-
-**Expected:** Existing metadata remains associated after replacement; revoked access and canceled/failed operations leave no misleading accessible state.
-
-## Validate Dashboard and Reports
-
-1. Upload multiple documents and open the dashboard.
-2. Verify the five most recent documents and document count.
-3. Record upload, preview, download, replacement, share, and delete activity.
-4. Sign in as Administrator and generate the document report.
-
-**Expected:** Recent Documents and counts match authorized uploads; reports aggregate types, active uploaders, and access patterns.
+Para el modelo y sus invariantes, véase [data-model.md](./data-model.md); para los contratos internos y de entrega, véase [contracts/](./contracts/).
