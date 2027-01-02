@@ -3,12 +3,15 @@ using ContosoDashboard.Data;
 using ContosoDashboard.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
+builder.Services.AddAntiforgery();
 
 // Add authentication state provider for Blazor
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
@@ -43,6 +46,11 @@ builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.Configure<LocalFileStorageOptions>(
+    builder.Configuration.GetSection(LocalFileStorageOptions.SectionName));
+builder.Services.AddSingleton<IFileValidator, FileValidator>();
+builder.Services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<IDocumentService, DocumentService>();
 
 // Add HttpContextAccessor for accessing user claims
 builder.Services.AddHttpContextAccessor();
@@ -57,6 +65,27 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         context.Database.EnsureCreated(); // For development - use migrations in production
+        context.Database.ExecuteSqlRaw("""
+            IF OBJECT_ID(N'[dbo].[Documents]', N'U') IS NULL
+            BEGIN
+                CREATE TABLE [dbo].[Documents] (
+                    [DocumentId] int NOT NULL IDENTITY,
+                    [Title] nvarchar(255) NOT NULL,
+                    [Description] nvarchar(2000) NULL,
+                    [Category] int NOT NULL,
+                    [OwnerUserId] int NOT NULL,
+                    [OriginalFileName] nvarchar(255) NOT NULL,
+                    [StoredRelativePath] nvarchar(1024) NOT NULL,
+                    [FileExtension] nvarchar(10) NOT NULL,
+                    [ContentType] nvarchar(255) NOT NULL,
+                    [FileSizeBytes] bigint NOT NULL,
+                    [UploadedAtUtc] datetime2 NOT NULL,
+                    CONSTRAINT [PK_Documents] PRIMARY KEY ([DocumentId]),
+                    CONSTRAINT [FK_Documents_Users_OwnerUserId] FOREIGN KEY ([OwnerUserId]) REFERENCES [dbo].[Users] ([UserId]) ON DELETE CASCADE
+                );
+                CREATE INDEX [IX_Documents_OwnerUserId_UploadedAtUtc] ON [dbo].[Documents] ([OwnerUserId], [UploadedAtUtc]);
+            END
+            """);
     }
     catch (Exception ex)
     {
@@ -108,4 +137,47 @@ app.UseAuthorization();
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
 
+app.MapGet("/documents/{documentId:int}/download", async (
+    int documentId,
+    HttpContext httpContext,
+    IDocumentService documentService,
+    CancellationToken cancellationToken) =>
+{
+    var ownerUserId = GetOwnerUserId(httpContext);
+    if (ownerUserId is null)
+        return Results.Unauthorized();
+
+    var download = await documentService.DownloadAsync(documentId, ownerUserId.Value, cancellationToken);
+    if (download is null)
+        return Results.NotFound();
+
+    httpContext.Response.Headers.CacheControl = "no-store";
+    httpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    return Results.File(
+        download.Content,
+        download.Document.ContentType,
+        download.Document.OriginalFileName,
+        enableRangeProcessing: false);
+}).RequireAuthorization();
+
+app.MapDelete("/documents/{documentId:int}", async (
+    int documentId,
+    HttpContext httpContext,
+    IDocumentService documentService,
+    CancellationToken cancellationToken) =>
+{
+    var ownerUserId = GetOwnerUserId(httpContext);
+    if (ownerUserId is null)
+        return Results.Unauthorized();
+
+    var deleted = await documentService.DeleteAsync(documentId, ownerUserId.Value, cancellationToken);
+    return deleted ? Results.NoContent() : Results.NotFound();
+}).RequireAuthorization();
+
 app.Run();
+
+static int? GetOwnerUserId(HttpContext httpContext)
+{
+    var value = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+    return int.TryParse(value, out var ownerUserId) ? ownerUserId : null;
+}

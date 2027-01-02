@@ -1,3 +1,8 @@
+# Ejecutar
+  + `dotnet restore` → Restaura dependencias
+  + `dotnet build` → Compila y construye el proyecto
+  + `dotnet run`   → Ejecutar
+
 # Práctica del curso 
 - Curso:
 > https://learn.microsoft.com/es-es/training/modules/spec-driven-development-github-spec-kit-enterprise-developers/9-exercise-implement-product-feature-github-spec-kit
@@ -156,4 +161,5 @@ Tengo la versión .NET 9.0.302, actualiza el fichero .csproj file para esta vers
 
 ## 8. Implementa las tareas necesarias para una aplicación MVP (Producto Mínimo Viable)
 
-
+- Ejecutar en chat `/speckit.implement Tasks: T001 - T018`
+- El comando original del curso era `/speckit.implement Implement the MVP first strategy (Tasks: T001 - T045)`, pero se ha cambiado por el anterior porque el fichero `task.md` se simplificó bastante al traducirlo a español

@@ -257,6 +257,9 @@ ServiceFabricBackup/
 *.ldf
 *.ndf
 
+# Document upload local training storage
+ContosoDashboard/App_Data/DocumentStorage/
+
 # Business Intelligence projects
 *.rdl.data
 *.bim.layout

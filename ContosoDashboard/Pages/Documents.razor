@@ -1,0 +1,294 @@
+@page "/documents"
+@using ContosoDashboard.Models
+@using ContosoDashboard.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@using System.Security.Claims
+@implements IDisposable
+@attribute [Authorize]
+@inject IDocumentService DocumentService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Mis documentos</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Mis documentos</h1>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Cargar documento</h5>
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="alert @(uploadSucceeded ? "alert-success" : "alert-danger")">@message</div>
+            }
+            <EditForm Model="upload" OnValidSubmit="HandleUploadAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Título</label>
+                        <InputText class="form-control" @bind-Value="upload.Title" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Categoría</label>
+                        <InputSelect class="form-select" @bind-Value="upload.Category">
+                            <option value="">Seleccione una categoría</option>
+                            <option value="@DocumentCategory.ProjectDocuments">Documentos de proyecto</option>
+                            <option value="@DocumentCategory.TeamResources">Recursos de equipo</option>
+                            <option value="@DocumentCategory.PersonalFiles">Archivos personales</option>
+                            <option value="@DocumentCategory.Reports">Informes</option>
+                            <option value="@DocumentCategory.Presentations">Presentaciones</option>
+                            <option value="@DocumentCategory.Other">Otros</option>
+                        </InputSelect>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Descripción (opcional)</label>
+                        <InputTextArea class="form-control" @bind-Value="upload.Description" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Archivo único</label>
+                        <InputFile class="form-control" OnChange="HandleFileSelected" multiple="false" />
+                        @if (selectedFile != null)
+                        {
+                            <small class="text-muted">@selectedFile.Name (@FormatSize(selectedFile.Size))</small>
+                        }
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" type="submit" disabled="@(isUploading || selectedFile == null)">
+                            @(isUploading ? "Cargando..." : "Cargar")
+                        </button>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    @if (documents == null)
+    {
+        <p><em>Cargando documentos...</em></p>
+    }
+    else if (documents.Count == 0)
+    {
+        <div class="alert alert-info">No tiene documentos personales.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Categoría</th>
+                        <th>Fecha</th>
+                        <th>Tamaño</th>
+                        <th>Tipo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var document in documents)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@document.Title</strong>
+                                @if (!string.IsNullOrWhiteSpace(document.Description))
+                                {
+                                    <br /><small class="text-muted">@document.Description</small>
+                                }
+                            </td>
+                            <td>@GetCategoryLabel(document.Category)</td>
+                            <td>@document.UploadedAtUtc.ToLocalTime().ToString("g")</td>
+                            <td>@FormatSize(document.FileSizeBytes)</td>
+                            <td>@document.FileExtension</td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="/documents/@document.DocumentId/download">Descargar</a>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => ConfirmDeleteAsync(document.DocumentId)">Eliminar</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private sealed class UploadModel
+    {
+        public string Title { get; set; } = string.Empty;
+        public string? Category { get; set; }
+        public string? Description { get; set; }
+    }
+
+    private readonly UploadModel upload = new();
+    private IBrowserFile? selectedFile;
+    private List<Document>? documents;
+    private int ownerUserId;
+    private string? message;
+    private bool uploadSucceeded;
+    private bool isUploading;
+    private Task<AuthenticationState>? authenticationStateTask;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthenticationStateProvider.AuthenticationStateChanged += HandleAuthenticationStateChanged;
+        authenticationStateTask = AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await authenticationStateTask;
+        var claim = authState.User.FindFirst(ClaimTypes.NameIdentifier);
+        if (claim != null && int.TryParse(claim.Value, out var id))
+            ownerUserId = id;
+
+        if (ownerUserId > 0)
+            documents = await DocumentService.GetMyDocumentsAsync(ownerUserId);
+    }
+
+    private void HandleFileSelected(InputFileChangeEventArgs args)
+    {
+        if (args.FileCount != 1)
+        {
+            selectedFile = null;
+            message = "El MVP admite exactamente un archivo por carga.";
+            uploadSucceeded = false;
+            return;
+        }
+        selectedFile = args.File;
+        message = null;
+    }
+
+    private async Task HandleUploadAsync()
+    {
+        if (selectedFile == null)
+        {
+            message = "Seleccione un único archivo.";
+            uploadSucceeded = false;
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(upload.Title))
+        {
+            message = "El título es obligatorio.";
+            uploadSucceeded = false;
+            return;
+        }
+        if (!Enum.TryParse<DocumentCategory>(upload.Category, out var category))
+        {
+            message = "Seleccione una categoría.";
+            uploadSucceeded = false;
+            return;
+        }
+
+        isUploading = true;
+        try
+        {
+            await using var stream = selectedFile.OpenReadStream(IFileValidator.MaximumFileSizeBytes);
+            var result = await DocumentService.UploadAsync(
+                stream,
+                selectedFile.Name,
+                upload.Title,
+                category,
+                upload.Description,
+                ownerUserId);
+
+            if (result.Document == null)
+            {
+                message = result.Error;
+                uploadSucceeded = false;
+            }
+            else
+            {
+                message = "Documento cargado correctamente.";
+                uploadSucceeded = true;
+                selectedFile = null;
+                upload.Title = string.Empty;
+                upload.Category = null;
+                upload.Description = null;
+                documents = await DocumentService.GetMyDocumentsAsync(ownerUserId);
+            }
+        }
+        catch (IOException)
+        {
+            message = "El archivo supera el límite de 25 MiB.";
+            uploadSucceeded = false;
+        }
+        finally
+        {
+            isUploading = false;
+        }
+    }
+
+    private async Task ConfirmDeleteAsync(int documentId)
+    {
+        bool confirmed;
+        try
+        {
+            confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "¿Eliminar este documento?");
+        }
+        catch (JSException)
+        {
+            message = "No se pudo confirmar la eliminación. El documento no se ha eliminado.";
+            uploadSucceeded = false;
+            return;
+        }
+        if (!confirmed)
+            return;
+
+        if (await DocumentService.DeleteAsync(documentId, ownerUserId))
+        {
+            documents = await DocumentService.GetMyDocumentsAsync(ownerUserId);
+            message = "Documento eliminado.";
+            uploadSucceeded = true;
+        }
+        else
+        {
+            message = "No se pudo eliminar el documento.";
+            uploadSucceeded = false;
+        }
+    }
+
+    private static string GetCategoryLabel(DocumentCategory category) => category switch
+    {
+        DocumentCategory.ProjectDocuments => "Documentos de proyecto",
+        DocumentCategory.TeamResources => "Recursos de equipo",
+        DocumentCategory.PersonalFiles => "Archivos personales",
+        DocumentCategory.Reports => "Informes",
+        DocumentCategory.Presentations => "Presentaciones",
+        _ => "Otros"
+    };
+
+    private static string FormatSize(long bytes)
+    {
+        if (bytes >= 1_048_576)
+            return $"{bytes / 1_048_576.0:0.0} MiB";
+        if (bytes >= 1024)
+            return $"{bytes / 1024.0:0.0} KiB";
+        return $"{bytes} bytes";
+    }
+
+    private void HandleAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        authenticationStateTask = task;
+        _ = InvokeAsync(async () =>
+        {
+            var authState = await task;
+            var claim = authState.User.FindFirst(ClaimTypes.NameIdentifier);
+            ownerUserId = claim != null && int.TryParse(claim.Value, out var id) ? id : 0;
+            documents = ownerUserId > 0
+                ? await DocumentService.GetMyDocumentsAsync(ownerUserId)
+                : new List<Document>();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        AuthenticationStateProvider.AuthenticationStateChanged -= HandleAuthenticationStateChanged;
+    }
+}
